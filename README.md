@@ -24,11 +24,10 @@ El motor conserva el paquete Python `quickvault`, su ubicación de datos y el co
 3. Ejecuta:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Launch
 ```
 
-El parámetro Bypass se limita a ese proceso; revisa los scripts antes de ejecutarlos. La instalación descarga las dependencias desde el índice de paquetes configurado. El programa, una vez instalado, no necesita Internet.
+El parámetro Bypass se limita a ese proceso; revisa los scripts antes de ejecutarlos. La instalación descarga las dependencias desde el índice de paquetes configurado, ejecuta las pruebas y Doctor Deep, y abre el panel con -Launch. Para un arranque posterior utiliza scripts/start.ps1. El programa, una vez instalado, no necesita Internet.
 
 - El panel abre al iniciar y alterna al soltar la rueda.
 - Activa **Registrar nuevo contenido del portapapeles** si deseas historial. Por seguridad comienza desactivado.
