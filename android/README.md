@@ -30,6 +30,10 @@ El APK de depuración queda en `app/build/outputs/apk/debug/app-debug.apk`. Tamb
 
 GitHub Actions ejecuta pruebas JVM, lint y compilación del APK. Si la ejecución aparece aprobada, su artefacto **BlackMamba-QuickVault-Android-debug** contiene el APK de prueba; los artefactos caducan según la política del workflow. El APK debug no es un release de Play Store ni está firmado con una clave de producción. Instala únicamente el artefacto de tu propio repositorio después de revisar la ejecución; Android exigirá habilitar la instalación desde la fuente seleccionada. No es necesario root, accesibilidad ni permisos de superposición.
 
+### Build validado
+
+[CI Android aprobada](https://github.com/iyarigomez88-byte/klipwel/actions/runs/52927882775) en el commit `542d313`: pruebas JVM, Android Lint y APK debug generados correctamente. El artefacto de esta ejecución está [disponible aquí](https://github.com/iyarigomez88-byte/klipwel/actions/runs/52927882775/artifacts/18314607388) hasta su caducidad (14 días). Consulta [TEST_REPORT.md](TEST_REPORT.md). Pendiente: validación en dispositivo físico.
+
 ### Primera ejecución
 
 1. Abre BlackMamba QuickVault.

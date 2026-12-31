@@ -59,7 +59,8 @@
 - [x] Gestor local de notas, búsqueda, favoritos y captura voluntaria.
 - [x] AES-GCM, Android Keystore, SQLite y modo privado; sin red.
 - [x] Proyecto Gradle, tests JVM y workflow de APK debug.
-- [ ] Verificar build, Keystore, IME, privacidad, captura y pegado en un teléfono Android real.
+- [x] CI Android: tests JVM, lint y compilación APK debug aprobados; [ejecución verificada](https://github.com/iyarigomez88-byte/klipwel/actions/runs/52927882775).
+- [ ] Verificar Keystore, IME, privacidad, captura y pegado en un teléfono Android real.
 - [ ] Modelo de diccionario ampliado, swipe typing, autocorrección opcional, temas y métricas solamente locales.
 - [ ] Protocolo de sincronización Windows/Android cifrado de extremo a extremo, con emparejamiento voluntario y conflictos/rollback.
 
