@@ -26,7 +26,8 @@
 - [x] Dependencia Qt Essentials, CLI compatible, entry point de build corregido y CI matricial.
 - [x] README, SECURITY, CHANGELOG, DEPLOYMENT y pruebas de regresión.
 - [ ] Verificación interactiva del clic central físico, rueda de alta resolución, foco y pegado en el ASUS.
-- [ ] Verificar IPC y DPAPI Windows en CI y repetir Doctor sobre una bóveda de prueba real.
+- [x] Verificar IPC y DPAPI Windows en CI (43/43 en Python 3.12 y 3.13; Doctor healthy).
+- [ ] Repetir Doctor sobre una bóveda real de prueba en el ASUS, con autorización del usuario.
 - [ ] Ejecutar build Windows y smoke test del paquete distribuible.
 
 ## v0.3 — Workflow Engine
