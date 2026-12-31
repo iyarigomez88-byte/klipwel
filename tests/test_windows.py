@@ -17,3 +17,10 @@ class WindowsTests(unittest.TestCase):
             try: v.add("note","test")
             finally: v.close()
             self.assertEqual(load_key(root),key)
+
+    def test_paste_safety_no_target(self):
+        import ctypes
+        from quickvault.wininput import INPUT,Target,valid_target,paste_if_focused
+        self.assertEqual(ctypes.sizeof(INPUT),40 if ctypes.sizeof(ctypes.c_void_p)==8 else 28)
+        self.assertFalse(valid_target(None))
+        self.assertFalse(paste_if_focused(Target(0,0)))

@@ -93,4 +93,46 @@ class CoreTests(unittest.TestCase):
         cfg=Config.load(self.root)
         self.assertTrue(cfg.capture)
         self.assertFalse(cfg.consume_middle)
-if __name__=="__main__": unittest.main()
+
+class TransactionTests(unittest.TestCase):
+    def test_retention_rollback_and_retry_same_sequence(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            vault = Vault(Path(d)/"vault.sqlite3", os.urandom(32))
+            try:
+                history = ClipboardHistory(vault, Config(capture=True, history_limit=1))
+                self.assertTrue(history.ingest("previous", sequence=100))
+                with patch.object(vault, "_prune", side_effect=RuntimeError("fixture failure")):
+                    with self.assertRaises(RuntimeError):
+                        history.ingest("new", sequence=101)
+                self.assertEqual([i.text for i in vault.items()], ["previous"])
+                self.assertEqual(history.last_sequence, 100)
+                self.assertTrue(history.ingest("new", sequence=101))
+                self.assertEqual([i.text for i in vault.items()], ["new"])
+            finally:
+                vault.close()
+
+    def test_get_current_item_and_indexes_no_plaintext(self):
+        with tempfile.TemporaryDirectory() as d:
+            vault = Vault(Path(d)/"vault.sqlite3", os.urandom(32))
+            try:
+                id = vault.add("clipboard", "fixture payload")
+                self.assertEqual(vault.get(id).text, "fixture payload")
+                self.assertTrue(any(x[1] == "idx_items_retention" for x in vault.db.execute("PRAGMA index_list(items)")))
+                vault.delete(id)
+                self.assertIsNone(vault.get(id))
+            finally:
+                vault.close()
+
+    def test_failed_config_replace_preserves_old_file(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            Config(capture=True).save(root)
+            with patch.object(Path, "replace", side_effect=OSError("fixture failure")):
+                with self.assertRaises(OSError):
+                    Config(capture=False).save(root)
+            self.assertTrue(Config.load(root).capture)
+            self.assertFalse(list(root.glob(".config-*.tmp")))
+
+if __name__ == "__main__": unittest.main()

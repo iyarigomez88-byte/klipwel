@@ -3,18 +3,30 @@ import ctypes as c
 from ctypes import wintypes as w
 import sys
 import threading
+from .wininput import capture_target
 
 class MouseHook:
-    def __init__(self, on_middle, on_error, consume=True):
+    def __init__(self, on_middle, on_error, consume=True, on_wheel=None):
         self.on_middle, self.on_error, self.consume = on_middle, on_error, consume
+        self.on_wheel = on_wheel
+        self.wheel_capture = threading.Event()
         self.thread = None
         self.tid = 0
         self.ready = threading.Event()
         self.stop_requested = threading.Event()
 
+    def set_wheel_capture(self, enabled):
+        if enabled: self.wheel_capture.set()
+        else: self.wheel_capture.clear()
+
     def start(self):
         if sys.platform != "win32":
             raise RuntimeError("MouseHook requiere Windows")
+        if self.thread and self.thread.is_alive():
+            return
+        self.stop_requested.clear()
+        self.ready.clear()
+        self.tid = 0
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
 
@@ -38,17 +50,38 @@ class MouseHook:
         user.PeekMessageW(c.byref(msg), None, 0, 0, 0)
         self.tid = kernel.GetCurrentThreadId()
         pressed = False
+        origin = None
+        class MouseData(c.Structure):
+            _fields_=[("pt",w.POINT),("mouseData",w.DWORD),("flags",w.DWORD),
+                      ("time",w.DWORD),("extra",c.c_size_t)]
         @HOOKPROC
         def callback(code, wp, lp):
-            nonlocal pressed
+            nonlocal pressed, origin
             if code == 0:
+                # Ignore synthetic mouse events; only physical gestures drive the selector.
+                mouse = c.cast(lp,c.POINTER(MouseData)).contents
+                if mouse.flags & 0x03:
+                    return user.CallNextHookEx(None,code,wp,lp)
+                if wp == 0x020A and self.wheel_capture.is_set() and self.on_wheel:
+                    try:
+                        delta=c.c_short((mouse.mouseData >> 16)&0xffff).value
+                        if delta:
+                            self.on_wheel(int(delta))
+                            return 1
+                    except Exception:
+                        pass
                 if wp == 0x0207:  # WM_MBUTTONDOWN
-                    pressed = True
+                    if not pressed:
+                        pressed = True
+                        # Capture here, before queuing UI work or opening the selector.
+                        try: origin = capture_target()
+                        except Exception: origin = None
                     return 1 if self.consume else user.CallNextHookEx(None,code,wp,lp)
                 if wp == 0x0208 and pressed:  # WM_MBUTTONUP
                     pressed = False
                     try:
-                        self.on_middle()
+                        self.on_middle(origin)
+                        origin = None
                     except Exception:
                         pass
                     if self.consume:
@@ -73,6 +106,7 @@ class MouseHook:
 
     def stop(self):
         self.stop_requested.set()
+        self.wheel_capture.clear()
         if not self.thread:
             return
         self.ready.wait(2)

@@ -1,24 +1,30 @@
-test_aead_tamper_and_aad (test_core.CoreTests.test_aead_tamper_and_aad) ... ok
-test_clipboard_opt_in_and_filter (test_core.CoreTests.test_clipboard_opt_in_and_filter) ... ok
-test_config_roundtrip (test_core.CoreTests.test_config_roundtrip) ... ok
-test_config_validation_and_repair (test_core.CoreTests.test_config_validation_and_repair) ... ok
-test_dedup_and_retention (test_core.CoreTests.test_dedup_and_retention) ... ok
-test_doctor_no_private_payload (test_core.CoreTests.test_doctor_no_private_payload) ... ok
-test_encryption_at_rest (test_core.CoreTests.test_encryption_at_rest) ... ok
-test_no_key_regeneration (test_core.CoreTests.test_no_key_regeneration) ... ok
-test_nonce_unique (test_core.CoreTests.test_nonce_unique) ... ok
-test_notes_crud_search_pin (test_core.CoreTests.test_notes_crud_search_pin) ... ok
-test_retention_age (test_core.CoreTests.test_retention_age) ... ok
-test_wrong_key (test_core.CoreTests.test_wrong_key) ... ok
-test_dpapi_roundtrip (test_windows.WindowsTests.test_dpapi_roundtrip) ... skipped 'Requires Windows DPAPI'
-test_persisted_key (test_windows.WindowsTests.test_persisted_key) ... skipped 'Requires Windows DPAPI'
+# Test report · Klipwel / BlackMamba QuickVault v0.2.4
 
-----------------------------------------------------------------------
-Ran 14 tests in 0.014s
+Date: 2026-12-31 · Isolated Linux environment, Python 3.12.16.
 
-OK (skipped=2)
+## Executed verification of this revision
 
-Environment: Linux, Python 3.12.16. 12 passed; 2 skipped (Windows DPAPI).
-PySide6 unavailable in the execution environment; no GUI, native Windows hook,
-PowerShell scripts, distribution build, clipboard integration or physical click tested.
-Doctor reports dependency FAIL for PySide6 here, as expected. Compile check passed.
+| Check | Result |
+| --- | --- |
+| Clean venv install from source (Qt Essentials, cryptography and package assets) | PASS |
+| pip check | PASS — no broken requirements |
+| unittest discovery | 43 discovered; **37 passed, 6 skipped, 0 failures** |
+| Python compileall | PASS |
+| Installed package CLI version | 0.2.4 |
+| Doctor Deep JSON with empty isolated data directory | healthy=true; 6 PASS, 1 WARN (Linux), 2 SKIP (Windows/no vault), 4 MANUAL |
+
+Qt regression tests ran in independent offscreen subprocesses with synthetic data, using the reduced dependency set (PySide6-Essentials 6.12.1, cryptography 51.0.1). They covered the compact selector, wheel navigation and confirmation, selection expiry, failure handling, own clipboard writes vs repeated identical external copies, modal behavior, notes, theme, draft and mocked focus/paste. The previous Qt smoke cases were ported into the isolated regression suite.
+
+Core tests verify encryption, authentication, opt-in capture, sensitive patterns, SQLite retention and transaction rollback, sequence retry, configuration rollback, search, backups and rejection of unexpected SQLite sidecars.
+
+## Skips and pending verification
+
+- Four Windows-only checks: actual DPAPI backup, DPAPI roundtrip, persisted DPAPI key and native input structure.
+- Two local IPC checks: Unix socket creation is blocked by the execution sandbox (PermissionError). The tests remain enabled where sockets are permitted, including Windows.
+- Physical mouse, wheel/driver and real cross-application clipboard/paste, focus, DPI/multi-monitor, startup shortcut, PowerShell installation and Windows PyInstaller packaging require interactive Windows validation.
+- CI is configured for Windows/Linux on Python 3.12 and 3.13; no completed CI run is claimed in this report.
+- No installed ASUS release or user vault has been modified during this repository update.
+
+## Prior version context
+
+The retained v0.2.3 package reported 34/34 automated checks on an ASUS Windows environment, including mocked wheel/paste behavior. This is historical evidence from that package, not a repeat of those Windows checks for the v0.2.4 revision.

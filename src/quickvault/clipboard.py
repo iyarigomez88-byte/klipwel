@@ -17,14 +17,20 @@ class ClipboardHistory:
     def __init__(self, vault, config):
         self.vault, self.config = vault, config
         self.last = None
+        self.last_sequence = None
 
-    def ingest(self, text, concealed=False):
+    def ingest(self, text, concealed=False, sequence=None, initial=False):
+        if sequence is not None and sequence == self.last_sequence:
+            return False
         if not allowed(text, self.config, concealed):
             self.last = None
+            self.last_sequence = sequence
             return False
-        if text == self.last:
+        if (sequence is None or initial) and text == self.last:
+            self.last_sequence = sequence
             return False
-        self.vault.add("clipboard", text)
+        # A failed write must not advance our cursor or silently drop a retry.
+        self.vault.record_clipboard(text, self.config.history_limit, self.config.retention_days)
         self.last = text
-        self.vault.prune(self.config.history_limit, self.config.retention_days)
+        self.last_sequence = sequence
         return True

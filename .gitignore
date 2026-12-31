@@ -8,3 +8,9 @@ dist/
 *.sqlite3*
 *.dpapi
 config.json
+app-runtime/
+QuickVault-backups/
+*.partial
+*.lock
+.config-*.tmp
+config.invalid.*.json

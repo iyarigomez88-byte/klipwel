@@ -17,6 +17,8 @@ def diagnose(root: Path, deep=False):
     add("Windows", "PASS" if windows else "WARN", platform.system())
     for module in ("cryptography","PySide6"):
         add(module,"PASS" if importlib.util.find_spec(module) else "FAIL","Dependency availability")
+    assets = Path(__file__).resolve().parent / "assets"
+    add("Brand assets", "PASS" if all((assets / n).is_file() for n in ("icon.png","quickvault.ico","splash.jpg")) else "FAIL", "Icon, Windows ICO and splash")
     try:
         cfg = Config.load(root)
         add("Configuration","PASS","Valid configuration; capture "+("enabled" if cfg.capture else "paused"))
@@ -28,13 +30,14 @@ def diagnose(root: Path, deep=False):
         from .storage import Vault
         key = os.urandom(32)
         cipher = Cipher(key)
-        assert cipher.open(cipher.seal("doctor", b"test"), b"test") == "doctor"
+        if cipher.open(cipher.seal("doctor", b"test"), b"test") != "doctor":
+            raise ValueError("AES roundtrip failed")
         with tempfile.TemporaryDirectory() as d:
             v = Vault(Path(d)/"test.sqlite3",key)
             try:
                 v.add("note","doctor")
-                assert v.items()[0].text == "doctor"
-                assert v.db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+                if v.items()[0].text != "doctor" or v.db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    raise ValueError("SQLite roundtrip failed")
             finally: v.close()
         add("AES and SQLite fixture","PASS","Isolated encrypted roundtrip")
     except Exception as e:
@@ -42,7 +45,8 @@ def diagnose(root: Path, deep=False):
     if windows:
         try:
             from .security import dpapi
-            assert dpapi(dpapi(b"doctor",True),False)==b"doctor"
+            if dpapi(dpapi(b"doctor",True),False) != b"doctor":
+                raise ValueError("DPAPI roundtrip failed")
             add("DPAPI","PASS","Current Windows user roundtrip")
         except Exception as e:
             add("DPAPI","FAIL",type(e).__name__)
@@ -80,7 +84,7 @@ def diagnose(root: Path, deep=False):
 def render(checks, as_json=False):
     if as_json:
         return json.dumps({"healthy":not any(c["status"]=="FAIL" for c in checks),"checks":checks},indent=2)
-    return "KLIPWEL DOCTOR | BLACKMAMBA QUICKVAULT ENGINE\n"+"\n".join(
+    return "BLACKMAMBA QUICKVAULT DOCTOR\n"+"\n".join(
         f'[{c["status"]:6}] {c["check"]}: {c["detail"]}' for c in checks)
 
 def repair_config(root):

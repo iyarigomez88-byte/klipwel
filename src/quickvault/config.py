@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import os
 import sys
+import tempfile
 
 def data_dir() -> Path:
     if sys.platform == "win32":
@@ -17,6 +18,9 @@ class Config:
     history_limit: int = 200
     retention_days: int = 14
     max_chars: int = 100_000
+    theme: str = "obsidian"
+    chronological: str = "asc"
+    quick_theme: str = "obsidian"
 
     def __post_init__(self):
         for name in ("capture", "consume_middle", "sensitive_filter"):
@@ -27,11 +31,17 @@ class Config:
             if type(val) is not int or not lo <= val <= hi:
                 raise ValueError(f"{name} fuera de rango")
 
+        from .themes import THEMES
+        if self.theme not in THEMES or self.quick_theme not in THEMES or self.chronological not in ("asc", "desc"):
+            raise ValueError("Tema u orden inválido")
+
     @classmethod
     def load(cls, root: Path):
         path = root / "config.json"
         if not path.exists():
             return cls()
+        if path.stat().st_size > 65_536:
+            raise ValueError("config.json demasiado grande")
         obj = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(obj, dict):
             raise ValueError("config.json debe contener un objeto")
@@ -41,6 +51,16 @@ class Config:
         from dataclasses import asdict
         self.__post_init__()
         root.mkdir(parents=True, exist_ok=True)
-        tmp = root / "config.tmp"
-        tmp.write_text(json.dumps(asdict(self), indent=2), encoding="utf-8")
-        tmp.replace(root / "config.json")
+        tmp = None
+        try:
+            # Unique temp file; close and flush before Windows atomic replace.
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=root,
+                                             prefix=".config-", suffix=".tmp", delete=False) as stream:
+                tmp = Path(stream.name)
+                json.dump(asdict(self), stream, indent=2)
+                stream.flush()
+                os.fsync(stream.fileno())
+            tmp.replace(root / "config.json")
+        finally:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)

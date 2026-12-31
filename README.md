@@ -1,42 +1,79 @@
-# KLIPWEL
+<div align="center">
 
-**Powered by BlackMamba QuickVault Engine**
+<img src="src/quickvault/assets/icon.png" alt="BlackMamba QuickVault" width="110">
+
+# KLIPWEL · BLACKMAMBA QUICKVAULT
+
 **La memoria digital de tu escritorio, a un clic de distancia.**
 
-Proyecto Windows-first · Python 3.12+ · v0.1.0  
-Diseño y producto: BlackMamba / Iyari Gómez
+![Version](https://img.shields.io/badge/version-0.2.4-36d399)
+![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB)
+![Local](https://img.shields.io/badge/arquitectura-local--first-172229)
+[![CI](https://github.com/iyarigomez88-byte/klipwel/actions/workflows/ci.yml/badge.svg)](https://github.com/iyarigomez88-byte/klipwel/actions/workflows/ci.yml)
 
-Klipwel permanece en la bandeja de Windows. Pulsa y suelta la rueda del mouse para mostrar u ocultar un panel junto al cursor: notas, historial del portapapeles de texto, favoritos y búsqueda local.
+**Diseño, ingeniería y producto · Iyari Gómez / BlackMamba**
 
-## Arranque rápido (Windows 10/11, escritorio interactivo)
+[Instalación](#instalación) · [Arquitectura](#arquitectura) · [Doctor](#doctor) · [Roadmap](ROADMAP.md) · [Seguridad](SECURITY.md)
 
-Clona el repositorio:
+</div>
+
+![Pantalla de arranque de QuickVault](src/quickvault/assets/splash.jpg)
+
+Klipwel es el repositorio de BlackMamba QuickVault: un gestor local de portapapeles y notas privadas para Windows. Mantiene una memoria de trabajo cifrada, accesible desde la rueda del mouse, sin tener que abandonar la aplicación en la que estás trabajando.
+
+## El gesto que importa
+
+**Pulsa la rueda → gira → pulsa otra vez.**
+
+1. El primer clic central abre un selector compacto junto al cursor y recuerda la ventana original.
+2. Gira la rueda para recorrer circularmente el historial de texto y selecciona el clip deseado.
+3. Pulsa otra vez: QuickVault copia exactamente el elemento elegido, oculta el selector, verifica el destino e intenta pegar mediante Ctrl+V **una sola vez**.
+
+Si cambia la ventana, el contenido del portapapeles, falta la selección o Windows bloquea la inserción, no se debe inyectar texto en otra aplicación; cuando el clip sigue siendo válido queda copiado para pegarlo manualmente. No envía Enter. Los bloques multilínea destinados a terminales independientes reconocidas requieren confirmación manual mediante pegado.
+
+## Motor v0.2.4 — Reliability Update
+
+| Subsistema | Implementación |
+| --- | --- |
+| Quick Selector | Historial compacto sin botones; confirmación con rueda, navegación circular, temas rotativos, contador, favoritos y LED local. |
+| Context Engine | Búsqueda con filtros combinables por texto, contexto, fechas, tipo y orden cronológico. |
+| Vault | SQLite con AES-256-GCM por registro; clave protegida mediante DPAPI CurrentUser. |
+| Clipboard | Captura voluntaria, filtros heurísticos, exclusión de formatos ocultos, secuencia Windows y marcador de copias propias. |
+| Reliability | Guardado y retención atómicos, validación de selecciones caducadas, respaldo verificado y errores visibles. |
+| Performance | Índices de metadatos, actualización agrupada del selector, vista previa acotada; dependencia Qt Essentials en lugar de toda la suite. |
+| Doctor | Diagnóstico profundo, JSON, reparación explícita solo de configuración y pruebas automatizadas. |
+
+La v0.2.4 recupera la interfaz y las funciones de la v0.2.3 previamente entregada, preservando los archivos de bóveda, clave, nombre del módulo Python y formato de cifrado. Las mejoras de SQLite son índices aditivos; no se reescriben los contenidos cifrados ni se regeneran claves.
+
+## Instalación
+
+**Requisitos:** Windows 10/11, escritorio interactivo, Python 3.12 de 64 bits recomendado, permisos normales de usuario, Internet para instalar dependencias. El programa funciona localmente después de instalarse.
+
+Abre PowerShell:
 
 ```powershell
 git clone https://github.com/iyarigomez88-byte/klipwel.git
 cd klipwel
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```
 
-El motor conserva el paquete Python `quickvault`, su ubicación de datos y el comando anterior por compatibilidad; `klipwel` es el nuevo alias CLI.
+El instalador crea o reutiliza un entorno virtual propio, instala el paquete, ejecuta `pip check`, las pruebas y Doctor Deep. `-Launch` inicia la aplicación al finalizar. Bypass se limita a ese proceso de PowerShell; revisa los scripts antes de ejecutarlos. No requiere elevar privilegios.
 
-1. Instala Python 3.12 de 64 bits (incluyendo el launcher `py`) y guarda el repositorio en una carpeta permanente.
-2. Abre PowerShell **en esa carpeta**; no requiere administrador.
-3. Ejecuta:
+Si ya tienes una versión funcional, **no desinstales ni borres la anterior**. Sigue el procedimiento de actualización segura de [DEPLOYMENT.md](DEPLOYMENT.md): cierre limpio, respaldo verificado, instalación en otra carpeta y validación antes de sustituir accesos directos. No se actualiza automáticamente el ASUS ni se cambian sus datos al publicar en GitHub.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Launch
-```
+### Uso diario
 
-El parámetro Bypass se limita a ese proceso; revisa los scripts antes de ejecutarlos. La instalación descarga las dependencias desde el índice de paquetes configurado, ejecuta las pruebas y Doctor Deep, y abre el panel con -Launch. Para un arranque posterior utiliza scripts/start.ps1. El programa, una vez instalado, no necesita Internet.
-
-- El panel abre al iniciar y alterna al soltar la rueda.
-- Activa **Registrar nuevo contenido del portapapeles** si deseas historial. Por seguridad comienza desactivado.
-- Copia texto desde otra aplicación; vuelve a abrir el panel para actualizar la lista.
-- **Nueva → Guardar nota** crea una nota; seleccionarla permite editarla.
-- **Fijar** alterna favorito, **Eliminar** pide confirmación, **Copiar** coloca texto en el portapapeles. Pega con Ctrl+V donde quieras.
-- Escape o cerrar la ventana ocultan el panel; la bandeja permite abrirlo y salir completamente.
-- El gancho consume el clic central de forma predeterminada, incluso cuando el panel está oculto. Para conservar el comportamiento nativo (además de abrir QuickVault), cambia `consume_middle` a `false` en la configuración y reinicia. No existe aún una exclusión por aplicación.
-- La bandeja es un acceso alternativo si el gancho falla.
+- QuickVault residente se inicia en la bandeja junto al reloj; abre el gestor grande con clic derecho en la bandeja → **Gestor y configuración**.
+- Activa **Registrar nuevo contenido del portapapeles** para empezar a guardar historial. Por defecto está pausado. Al activar captura o iniciar con ella habilitada, se evalúa una vez el texto actual, evitando repetir el último registrado.
+- **Nueva → Guardar nota** crea una nota privada. Selecciónala para editarla; los borradores requieren confirmación antes de descartarse.
+- **Fijar** conserva un favorito de forma indefinida; no lo mueve de posición. Las notas y favoritos no caducan por retención.
+- El selector rápido también permite doble clic o Enter para confirmar, y cuando tiene foco: Esc para ocultar, Ctrl+D para alternar favorito, Ctrl+F para ver favoritos, Ctrl+N para abrir el gestor.
+- A través del menú contextual puedes acceder al gestor, favoritos y operaciones del selector.
+- Cada apertura del selector alterna entre seis temas. Los indicadores de actividad representan eventos locales, no audio.
+- Si abres desde la bandeja o desde una segunda instancia, no se presume un destino de pegado: puedes copiar la selección y pegarla manualmente. Cerrar el overlay no detiene el programa; **Salir** en la bandeja sí.
+- `consume_middle: true` reserva la pulsación central al selector; cambia a `false` con el programa cerrado para permitir además el clic nativo. La rotación se intercepta mientras está visible el selector. No existe aún una exclusión por aplicación.
 
 ### Autoinicio opcional
 
@@ -45,7 +82,69 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -AutoS
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\disable-autostart.ps1
 ```
 
-No se eleva el privilegio ni se crea un servicio. Se utiliza un acceso directo en el inicio del usuario.
+Crea o elimina únicamente un acceso directo del usuario; no instala servicios.
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    M[Mouse Windows: WH_MOUSE_LL] --> H[Hilo de entrada nativo]
+    H --> Q[Señales Qt encoladas]
+    Q --> S[Selector rápido]
+    S --> V[Validación de selección y destino]
+    V --> P[Portapapeles + SendInput condicionado]
+    C[Portapapeles del sistema] --> F[Consentimiento y filtros]
+    F --> T[Transacción: captura y retención]
+    G[Gestor de notas y contexto] --> R[Repositorio]
+    S --> R
+    T --> R
+    R --> E[AES-256-GCM]
+    K[DPAPI CurrentUser] --> E
+    E --> D[(SQLite local)]
+    B[Backup y Doctor] --> D
+    B --> K
+```
+
+| Módulo | Responsabilidad |
+| --- | --- |
+| `windows.py` / `wininput.py` | Hook dedicado, HWND/PID de origen, secuencia de portapapeles, paste condicionado y sin reintentar una inyección parcial. |
+| `quickpanel.py` | Selección circular, validación de registro, tema, actualización agrupada, confirmación y fallback manual. |
+| `ui.py` / `instance.py` | Gestor, búsqueda, bandeja, borradores, activación IPC de una sola instancia y coordinación Qt. |
+| `clipboard.py` / `context.py` | Filtros de captura, deduplicación, clasificación heurística y previsualización acotada. |
+| `storage.py` / `security.py` | CRUD, retención transaccional, índices de metadatos, cifrado autenticado y DPAPI. |
+| `config.py` / `themes.py` | Configuración validada con reemplazo atómico y estilos visuales. |
+| `backup.py` / `doctor.py` / `cli.py` | Backups consistentes, autenticación de registros, diagnósticos y consola. |
+
+El hilo del mouse no toca SQLite ni los widgets. Las consultas, la selección y la bóveda interactiva permanecen en el hilo GUI; el respaldo utiliza una conexión SQLite independiente. La búsqueda descifra en memoria; no existe un índice persistente de textos ni telemetría.
+
+## Datos y configuración
+
+Localización: `%LOCALAPPDATA%\BlackMamba\QuickVault`.
+
+| Archivo | Contenido |
+| --- | --- |
+| `vault.sqlite3` | Registros cifrados y metadatos mínimos (ID, tipo, fecha, favorito). |
+| `key.dpapi` | Clave AES protegida por el perfil actual de Windows. |
+| `config.json` | Preferencias no sensibles, captura y retención. |
+| `vault.sqlite3-wal` / `-shm` | Archivos auxiliares de SQLite, mientras están en uso. |
+
+Configuración inicial (cambia los valores con el programa cerrado o desde el gestor):
+
+```json
+{
+  "capture": false,
+  "consume_middle": true,
+  "sensitive_filter": true,
+  "history_limit": 200,
+  "retention_days": 14,
+  "max_chars": 100000,
+  "theme": "obsidian",
+  "chronological": "asc",
+  "quick_theme": "obsidian"
+}
+```
+
+Los límites afectan solo a clips no fijados. Las etiquetas contextuales son heurísticas, no atribución de origen ni clasificación infalible. Las copias propias no retroalimentan el historial; las copias externas repetidas se contabilizan por secuencia en Windows. El filtro no reconoce todos los secretos. Pausa la captura antes de manipular credenciales.
 
 ## Doctor
 
@@ -55,66 +154,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\doctor.ps1 -Json
 .\.venv\Scripts\python.exe -m quickvault path
 ```
 
-Los estados PASS/FAIL/WARN/SKIP/MANUAL son explícitos. El Doctor valida configuración, dependencias, cifrado AES, SQLite con una base temporal y, en Windows, DPAPI y la integridad de una bóveda existente. Deep autentica los registros cifrados cuando la clave de Windows está disponible. El reporte no imprime textos ni claves. Un FAIL devuelve código 1. Las pruebas de mouse, portapapeles real, pantalla y autoinicio son manuales.
+Comprueba dependencias, assets, configuración, roundtrip AES y SQLite con datos sintéticos, DPAPI y estado de la bóveda. Con `--deep`, autentica los registros cuando DPAPI está disponible. Nunca imprime payloads o claves. Un FAIL devuelve código 1; WARN, SKIP y MANUAL no se presentan como pruebas aprobadas.
 
-Con QuickVault cerrado, `doctor.ps1 -Repair` preserva una copia de la configuración malformada y la restablece a valores seguros. No repara ni sobrescribe la base cifrada, no regenera claves y no modifica una configuración válida.
+Con QuickVault cerrado, `doctor.ps1 -Repair` conserva la configuración inválida con otro nombre y restablece valores seguros. No repara una base dañada ni reemplaza claves.
 
-## Arquitectura
+## Respaldo y recuperación
 
-```mermaid
-flowchart TD
-    M[Windows WH_MOUSE_LL] --> B[Qt queued signal]
-    B --> U[PySide6 overlay and tray]
-    C[Qt clipboard dataChanged] --> F[Consent and sensitive filter]
-    F --> H[Clipboard history and retention]
-    U --> V[Vault repository]
-    H --> V
-    V --> E[AES-256-GCM]
-    K[DPAPI current-user key] --> E
-    E --> S[(Local SQLite)]
-    D[Doctor CLI] --> S
-    D --> K
+Desde la bandeja elige **Crear respaldo cifrado**, o ejecuta:
+
+```powershell
+.\.venv\Scripts\python.exe -m quickvault backup
+.\.venv\Scripts\python.exe -m quickvault verify-backup "C:\ruta\al\respaldo"
 ```
 
-| Módulo | Responsabilidad |
-| --- | --- |
-| windows.py | Hook de bajo nivel WH_MOUSE_LL, hilo dedicado y salida ordenada |
-| ui.py | Controlador visual, bandeja, posicionamiento y señales Qt |
-| clipboard.py | Consentimiento, filtro heurístico, deduplicación, retención |
-| storage.py | Repositorio SQLite, CRUD, favoritos y búsqueda en memoria |
-| security.py | Cifrado autenticado por registro y protección de clave DPAPI |
-| config.py | Configuración tipada, validación y escritura por reemplazo |
-| doctor.py / cli.py | Diagnósticos locales, comandos y reparación conservadora |
+Destino predeterminado: `%LOCALAPPDATA%\BlackMamba\QuickVault-backups`. Copia consistente de SQLite (incluido WAL confirmado), clave DPAPI y configuración si existe, con hashes, verificación de integridad y autenticación de registros. Un snapshot verificado debe ser autocontenido; WAL, SHM o journal no manifestados son rechazados.
 
-El callback del hook emite una señal Qt en lugar de tocar la base de datos desde el hilo de entrada. La base se usa exclusivamente desde el hilo GUI; un bloqueo evita dos instancias de la aplicación. No hay indexación persistente en texto plano.
-
-## Datos y configuración
-
-Ubicación predeterminada: `%LOCALAPPDATA%\BlackMamba\QuickVault`.
-
-- `vault.sqlite3`: contenido cifrado, con metadatos mínimos visibles.
-- `key.dpapi`: clave AES de 256 bits, protegida por el usuario de Windows.
-- `config.json`: se genera cuando modificas la captura.
-- Archivos SQLite WAL/SHM pueden existir mientras el programa está activo.
-
-Configuración inicial (puedes crear el archivo manualmente con QuickVault cerrado):
-
-```json
-{
-  "capture": false,
-  "consume_middle": true,
-  "sensitive_filter": true,
-  "history_limit": 200,
-  "retention_days": 14,
-  "max_chars": 100000
-}
-```
-
-Las notas y favoritos no se eliminan por retención. Los límites afectan al historial no fijado. Las contraseñas no siempre son detectables; pausa captura antes de trabajar con secretos. Los textos copiados desde QuickVault quedan en el portapapeles del sistema.
-
-### Respaldo manual
-
-Cierra QuickVault completamente desde la bandeja y copia la carpeta de datos completa, incluyendo clave y archivos SQLite auxiliares si existen. No mezcles archivos de respaldos distintos. La copia DPAPI normalmente solo funciona bajo el mismo usuario/perfil Windows; no es una estrategia de migración entre computadoras. Verifica el respaldo en un entorno autorizado antes de borrar el original. No hay exportación portátil implementada.
+Conserva los respaldos privados, bajo el mismo perfil Windows. Los hashes detectan cambios accidentales; no son firma contra un atacante con acceso a archivos. No implementa restore automático ni exportación portable todavía. Para un respaldo manual, cierra la aplicación y guarda **toda** la carpeta de datos sin mezclar archivos.
 
 ## Pruebas y distribución
 
@@ -123,16 +178,14 @@ Cierra QuickVault completamente desde la bandeja y copia la carpeta de datos com
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 ```
 
-El segundo comando genera una distribución PyInstaller en `dist\Klipwel\`. Distribuye la carpeta completa, no solamente el EXE. No hay firma de código. El repositorio contiene código fuente, no binarios. La CLI de diagnóstico se mantiene disponible en el entorno Python de instalación; la distribución gráfica no tiene consola de diagnóstico.
+CI está configurada para Windows y Linux con Python 3.12 y 3.13, pruebas Qt offscreen, verificación de dependencias y Doctor. Consulta [TEST_REPORT.md](TEST_REPORT.md) para resultados efectivos y limitaciones; no equivale a una prueba física del mouse.
 
-## Validación manual antes de usar datos reales
+El build PyInstaller usa el entry point absoluto `frozen_entry.py` y empaqueta los recursos de marca en `dist\BlackMambaQuickVault\`. Distribuye la carpeta completa, no solo el EXE. La CLI conserva los alias `quickvault` y `klipwel` (paquete de distribución `blackmamba-quickvault`). Aún no se publica un binario firmado ni en PyPI.
 
-- Inicia QuickVault; abre/cierra con rueda y bandeja, prueba autoscroll del navegador con passthrough.
-- Activa captura, copia texto de prueba, reinicia, confirma persistencia y búsqueda.
-- Crea, edita, fija y elimina una nota de prueba.
-- Pausa captura y confirma que textos posteriores no aparecen.
-- Ejecuta Doctor Deep, verifica DPAPI e integridad.
-- Verifica DPI, segundo monitor, suspensión del equipo, salida de bandeja y reanudación.
-- Ejecuta build.ps1 y prueba el resultado en una cuenta Windows de pruebas.
+## Estado y evolución
 
-**Estado de entrega:** núcleo probado en Linux; GUI PySide6, hook físico, DPAPI, PowerShell y PyInstaller pendientes de ejecución en Windows. Véase TEST_REPORT.md y ROADMAP.md.
+[CHANGELOG.md](CHANGELOG.md) · [ROADMAP.md](ROADMAP.md) · [SECURITY.md](SECURITY.md) · [DEPLOYMENT.md](DEPLOYMENT.md) · [TEST_REPORT.md](TEST_REPORT.md)
+
+QuickVault no es un gestor de contraseñas ni un sistema de aislamiento contra malware. Los datos de una bóveda real y sus respaldos **no pertenecen al repositorio**. Las pruebas físicas y el empaquetado Windows requieren validación interactiva. No se ha definido una licencia de redistribución en este repositorio.
+
+**BlackMamba · Iyari Gómez — arquitectura local, control del usuario y productividad.**
