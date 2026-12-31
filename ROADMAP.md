@@ -51,6 +51,20 @@
 
 **Criterio de salida:** prueba de recuperación reproducible con datos sintéticos; una clave inválida no debe sobrescribir una bóveda existente.
 
+## Android — línea Cross-Platform Engine (alpha independiente)
+
+- [x] IME QWERTY español con identidad Obsidian, vocales acentuadas, símbolos y modo DEV.
+- [x] Selector móvil de historial/notas/favoritos con inserción explícita en la sesión activa.
+- [x] Sugerencias de diccionario local básico, sin aprendizaje de pulsaciones.
+- [x] Gestor local de notas, búsqueda, favoritos y captura voluntaria.
+- [x] AES-GCM, Android Keystore, SQLite y modo privado; sin red.
+- [x] Proyecto Gradle, tests JVM y workflow de APK debug.
+- [ ] Verificar build, Keystore, IME, privacidad, captura y pegado en un teléfono Android real.
+- [ ] Modelo de diccionario ampliado, swipe typing, autocorrección opcional, temas y métricas solamente locales.
+- [ ] Protocolo de sincronización Windows/Android cifrado de extremo a extremo, con emparejamiento voluntario y conflictos/rollback.
+
+**Criterio de salida:** APK instalable con validación en dispositivo, sin grabar pulsaciones ni leer el portapapeles de un campo protegido; no activar sincronización hasta su revisión de seguridad.
+
 ## v1.0 — Stable Desktop Release
 - [ ] Instalador versionado, binario firmado, actualización voluntaria con rollback y guía para soporte.
 - [ ] Acciones de CI y pruebas de compatibilidad verdes en Windows 10/11 para entornos soportados.

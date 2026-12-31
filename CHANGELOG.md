@@ -1,5 +1,12 @@
 # Changelog
 
+## Android 0.1.0-alpha — Cross-Platform Engine (2026-12-31)
+
+- Añade módulo IME Kotlin independiente: teclado español, selector Obsidian, sugerencias de diccionario básico, modo DEV, historial, notas, favoritos y gestión local.
+- Bóveda SQLite con AES-256-GCM y Android Keystore, captura voluntaria y modo privado; no registra teclas ni tiene acceso de red.
+- Configura compilación, pruebas JVM/lint y APK debug en CI. La versión Windows permanece 0.2.4; sincronización y validación física aún pendientes.
+
+
 ## 0.2.4 — Reliability Update (2026-12-31)
 
 ### Integrado

@@ -182,6 +182,12 @@ CI está configurada para Windows y Linux con Python 3.12 y 3.13, pruebas Qt off
 
 El build PyInstaller usa el entry point absoluto `frozen_entry.py` y empaqueta los recursos de marca en `dist\BlackMambaQuickVault\`. Distribuye la carpeta completa, no solo el EXE. La CLI conserva los alias `quickvault` y `klipwel` (paquete de distribución `blackmamba-quickvault`). Aún no se publica un binario firmado ni en PyPI.
 
+## Android — BlackMamba QuickVault Keyboard (alpha)
+
+El proyecto incorpora un módulo Android nativo independiente en [`android/`](android/README.md): teclado IME QWERTY español, selector de historial, notas y favoritos, modo DEV, sugerencias locales básicas y bóveda cifrada con Android Keystore. El selector inserta texto elegido explícitamente en el editor activo. Captura opt-in, bloqueo de funciones de bóveda en campos privados y sin permisos de red.
+
+El paquete Android tiene versión propia **0.1.0-alpha**; el producto Windows conserva **0.2.4**. No existe sincronización entre ambos todavía. La compilación/test/lint de Android y el APK de depuración se publican en [Android QuickVault CI](https://github.com/iyarigomez88-byte/klipwel/actions/workflows/android-ci.yml) si la ejecución termina correctamente. Ver [guía Android](android/README.md) para habilitar el teclado y comprobarlo en el teléfono.
+
 ## Estado y evolución
 
 [CHANGELOG.md](CHANGELOG.md) · [ROADMAP.md](ROADMAP.md) · [SECURITY.md](SECURITY.md) · [DEPLOYMENT.md](DEPLOYMENT.md) · [TEST_REPORT.md](TEST_REPORT.md)

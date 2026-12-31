@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">BlackMamba QuickVault</string>
+    <string name="subtype_spanish">Español (México)</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#101915</item>
+        <item name="android:colorAccent">#53E1AC</item>
+        <item name="android:navigationBarColor">#101915</item>
+        <item name="android:statusBarColor">#101915</item>
+    </style>
+</resources>
